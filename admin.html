@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F2E8D2">
+<title>30초 두뇌 리그 · 관리자</title>
+<style>
+:root{
+  --paper:#F2E8D2; --paper-hi:#FBF5E6; --paper-lo:#E6D8BB;
+  --ink:#221E19; --ink-soft:#5B5245; --ink-faint:#877B66; --line:#C5B594;
+  --red:#BE3519; --red-deep:#8E2410; --red-soft:#F6DCD1;
+  --green:#0E5B44; --green-soft:#DCEBE2; --desk:#26221D;
+}
+*,*::before,*::after{box-sizing:border-box;}
+body{
+  margin:0; font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  background:var(--desk); color:var(--ink); line-height:1.5; -webkit-text-size-adjust:100%;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-appearance:none;appearance:none;}
+input{font:inherit;}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--paper-lo);padding:1px 5px;border-radius:3px;}
+.wrap{max-width:1040px;margin:0 auto;min-height:100vh;background:var(--paper);padding:20px 18px 60px;}
+@media (min-width:1100px){ .wrap{margin:28px auto;min-height:0;border-radius:3px;box-shadow:0 30px 70px rgba(0,0,0,.52);} }
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:4px double var(--ink);}
+.top h1{font-size:24px;margin:0;line-height:1.25;letter-spacing:-.01em;}
+.top .tag{display:inline-block;font-size:12px;font-weight:700;color:#FFF7E8;background:var(--red);border:1.5px solid var(--ink);border-radius:4px;padding:1px 7px;vertical-align:3px;margin-left:4px;}
+.top .sub{margin:3px 0 0;font-size:13px;color:var(--ink-soft);font-weight:600;}
+.link{font-size:13.5px;font-weight:700;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;}
+.notice{margin-top:16px;padding:12px 14px;font-size:14px;line-height:1.6;background:var(--red-soft);border:1.5px solid var(--red);border-radius:4px;word-break:keep-all;}
+.notice[hidden]{display:none;}
+.card{margin-top:16px;padding:14px 16px 16px;background:var(--paper-hi);border:1.5px solid var(--ink);border-radius:4px;box-shadow:3px 3px 0 rgba(34,30,25,.85);}
+.card[hidden]{display:none;}
+.card h2{font-size:18px;margin:0 0 4px;}
+.card h2 small{font-size:12.5px;color:var(--ink-soft);font-weight:600;margin-left:4px;}
+.hint{margin:0 0 10px;font-size:13px;color:var(--ink-soft);line-height:1.55;word-break:keep-all;}
+label{display:block;font-size:13px;font-weight:700;color:var(--ink-soft);margin-bottom:10px;}
+label input{display:block;width:100%;min-height:46px;margin-top:4px;padding:0 12px;font-size:16px;font-weight:600;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;font-size:14.5px;font-weight:700;border:1.5px solid var(--ink);border-radius:4px;background:var(--paper-hi);box-shadow:2px 2px 0 var(--ink);white-space:nowrap;}
+.btn:active{transform:translate(2px,2px);box-shadow:none;}
+.btn.solid{width:100%;background:var(--ink);color:var(--paper-hi);box-shadow:3px 3px 0 rgba(34,30,25,.35);}
+.btn.ghost{background:var(--paper);color:var(--ink-soft);box-shadow:none;}
+.btn:disabled{opacity:.55;}
+.msg{margin:10px 0 0;font-size:13.5px;font-weight:700;color:var(--red-deep);min-height:1.2em;word-break:keep-all;}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px;font-size:13.5px;}
+.bar .who b{font-weight:700;}
+.bar-actions{display:flex;gap:8px;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:14px;}
+.stat{padding:9px 12px;background:var(--paper-hi);border:1.5px solid var(--ink);border-radius:4px;}
+.stat span{display:block;font-size:11.5px;color:var(--ink-soft);font-weight:600;}
+.stat b{font-size:24px;font-weight:700;line-height:1.2;}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-top:1.5px solid var(--ink);}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px;}
+th{font-size:11.5px;color:var(--ink-soft);text-align:left;padding:7px 6px;border-bottom:1.5px solid var(--line);white-space:nowrap;}
+td{padding:7px 6px;border-bottom:1px dashed var(--line);vertical-align:middle;}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap;}
+td.nick{font-weight:700;font-size:14px;}
+td.hash{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:var(--ink-soft);white-space:nowrap;}
+td.acts{white-space:nowrap;}
+td.empty{text-align:center;color:var(--ink-soft);padding:18px 6px;}
+tr.dim td{opacity:.5;}
+tr.dim td.acts{opacity:1;}
+.mini{display:inline-block;min-height:32px;padding:0 9px;margin-right:4px;font-size:12px;font-weight:700;border:1.5px solid var(--ink);border-radius:4px;background:var(--paper-hi);}
+.mini.danger{color:var(--red-deep);border-color:var(--red);}
+.mini:active{transform:translateY(1px);}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);background:var(--ink);color:var(--paper-hi);font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>30초 두뇌 리그 <span class="tag">관리자</span></h1>
+      <p class="sub">부적절한 닉네임 숨기기 · 악용 기기 차단</p>
+    </div>
+    <a class="link" href="./index.html">← 게임으로</a>
+  </header>
+
+  <div class="notice" id="setup-notice" hidden>
+    <b>설정이 필요해요.</b> <code>config.js</code>에 Supabase <code>supabaseUrl</code>과 <code>supabaseAnonKey</code>를 먼저 입력하고,
+    Supabase SQL Editor에서 <code>supabase/schema.sql</code>을 실행하세요. 그다음 Authentication &gt; Users 에서 관리자 계정을 만들고
+    <code>admins</code> 테이블에 등록하면 로그인할 수 있어요.
+  </div>
+
+  <section class="card" id="login-panel" hidden>
+    <h2>관리자 로그인</h2>
+    <p class="hint">Supabase Authentication에 등록한 관리자 이메일·비밀번호로 로그인하세요. (일반 참가자는 로그인할 수 없어요.)</p>
+    <form id="login-form" autocomplete="on">
+      <label>이메일
+        <input id="login-email" type="email" required autocomplete="username" placeholder="admin@example.com">
+      </label>
+      <label>비밀번호
+        <input id="login-password" type="password" required autocomplete="current-password">
+      </label>
+      <button class="btn solid" id="login-btn" type="submit">로그인</button>
+    </form>
+    <p class="msg" id="login-msg" role="status"></p>
+  </section>
+
+  <section id="admin-panel" hidden>
+    <div class="bar">
+      <span class="who">로그인: <b id="admin-email">—</b></span>
+      <span class="bar-actions">
+        <button class="btn" id="refresh-btn" type="button">🔄 새로고침</button>
+        <button class="btn ghost" id="logout-btn" type="button">로그아웃</button>
+      </span>
+    </div>
+    <p class="msg" id="admin-msg" role="status"></p>
+
+    <div class="stats" id="stats"></div>
+
+    <section class="card">
+      <h2>최근 점수 <small id="scores-count"></small></h2>
+      <p class="hint">부적절한 닉네임은 <b>숨기기</b>, 악용 기기는 <b>기기 차단</b>을 누르세요. 숨김·차단된 기록은 랭킹과 점수 제출에서 즉시 빠집니다.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>시각(KST)</th><th>날짜</th><th>회차</th><th>닉네임</th><th>점수</th><th>티어</th><th>기기</th><th>상태</th><th>관리</th></tr>
+          </thead>
+          <tbody id="scores-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>차단된 기기 <small id="banned-count"></small></h2>
+      <p class="hint">차단을 풀면 그 기기의 기록이 다시 랭킹에 나타나고 새 점수도 제출할 수 있어요.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>기기 해시</th><th>사유</th><th>차단 시각(KST)</th><th>관리</th></tr></thead>
+          <tbody id="banned-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./config.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  /* ==========================================================================
+     30초 두뇌 리그 · 관리자 페이지 (Supabase Auth + admin RPC)
+     - config.js 의 supabaseUrl / supabaseAnonKey 를 그대로 사용한다.
+     - Supabase Auth 비밀번호 로그인으로 받은 access token 으로만 admin RPC 를 호출한다.
+     - admins 테이블에 등록된 계정이 아니면 모든 admin RPC 가 ADMIN_ONLY 로 거절한다.
+     ========================================================================== */
+  var CFG = (window.BRAIN_LEAGUE_CONFIG && typeof window.BRAIN_LEAGUE_CONFIG === 'object') ? window.BRAIN_LEAGUE_CONFIG : {};
+  var BASE = (typeof CFG.supabaseUrl === 'string' ? CFG.supabaseUrl.trim() : '').replace(/\/+$/, '');
+  var KEY = (typeof CFG.supabaseAnonKey === 'string' ? CFG.supabaseAnonKey.trim() : '');
+  var TOKEN_KEY = 'bl_admin_token', EMAIL_KEY = 'bl_admin_email';
+  var token = null, email = null, scores = [], banned = [];
+
+  function el(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  var toastTimer = null;
+  function toast(msg){
+    var t = el('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2400);
+  }
+  function fmtKst(ts){
+    try {
+      return new Date(ts).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return String(ts || ''); }
+  }
+  function shortHash(h){
+    h = String(h || '');
+    return h.length > 12 ? (h.slice(0, 6) + '…' + h.slice(-4)) : h;
+  }
+
+  /* ---------- Supabase REST ---------- */
+  function api(path, opts){
+    opts = opts || {};
+    var headers = { 'apikey': KEY, 'Content-Type': 'application/json' };
+    headers['Authorization'] = 'Bearer ' + ((opts.anon || !token) ? KEY : token);
+    return fetch(BASE + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    }).then(function(res){
+      return res.text().then(function(t){
+        var data = null;
+        try { data = t ? JSON.parse(t) : null; } catch (e) { data = null; }
+        if (!res.ok) {
+          var m = (data && (data.message || data.msg || data.error_description || data.error)) || ('HTTP ' + res.status);
+          var err = new Error(String(m));
+          err.status = res.status;
+          err.data = data;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+  function rpc(name, args){ return api('/rest/v1/rpc/' + name, { method: 'POST', body: args || {} }); }
+
+  /* ---------- 화면 전환 ---------- */
+  function showPanel(logged){
+    el('login-panel').hidden = !!logged;
+    el('admin-panel').hidden = !logged;
+    if (logged) el('admin-email').textContent = email || '—';
+  }
+  function logout(){
+    token = null; email = null; scores = []; banned = [];
+    try { sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(EMAIL_KEY); } catch (e) {}
+    showPanel(false);
+  }
+  function handleAdminError(err){
+    var m = String((err && err.message) || err);
+    if (m.indexOf('ADMIN_ONLY') !== -1) {
+      logout();
+      el('login-msg').textContent = '관리자 권한이 없는 계정이에요. Supabase의 admins 테이블에 이 계정(user_id)을 등록하세요.';
+      return;
+    }
+    if (err && (err.status === 401 || m.indexOf('JWT') !== -1 || m.indexOf('token') !== -1)) {
+      logout();
+      el('login-msg').textContent = '로그인이 만료됐어요. 다시 로그인해 주세요.';
+      return;
+    }
+    el('admin-msg').textContent = '오류: ' + m;
+  }
+
+  /* ---------- 로그인 ---------- */
+  function onLogin(ev){
+    if (ev && ev.preventDefault) ev.preventDefault();
+    var em = (el('login-email').value || '').trim();
+    var pw = el('login-password').value || '';
+    if (!em || !pw) { el('login-msg').textContent = '이메일과 비밀번호를 입력해 주세요.'; return; }
+    el('login-btn').disabled = true;
+    el('login-msg').textContent = '로그인 중…';
+    api('/auth/v1/token?grant_type=password', { method: 'POST', anon: true, body: { email: em, password: pw } })
+      .then(function(data){
+        token = data && data.access_token;
+        email = (data && data.user && data.user.email) || em;
+        if (!token) throw new Error('로그인 응답에 토큰이 없어요');
+        try { sessionStorage.setItem(TOKEN_KEY, token); sessionStorage.setItem(EMAIL_KEY, email); } catch (e) {}
+        el('login-password').value = '';
+        el('login-msg').textContent = '';
+        return loadAll();
+      })
+      .catch(function(err){
+        var m = String((err && err.message) || err);
+        el('login-msg').textContent = '로그인 실패: ' + m;
+      })
+      .then(function(){ el('login-btn').disabled = false; });
+  }
+
+  /* ---------- 데이터 불러오기 ---------- */
+  function loadAll(){
+    return rpc('admin_list_scores', { p_limit: 300, p_offset: 0 })
+      .then(function(rows){
+        scores = (rows && rows.length !== undefined) ? rows : [];
+        return Promise.all([ rpc('admin_summary', {}), rpc('admin_list_banned', {}) ]);
+      })
+      .then(function(res){
+        banned = (res[1] && res[1].length !== undefined) ? res[1] : [];
+        renderSummary(res[0] || {});
+        renderScores();
+        renderBanned();
+        el('admin-msg').textContent = '';
+        showPanel(true);
+      })
+      .catch(function(err){
+        if (el('admin-panel').hidden) {
+          var before = token;
+          try { handleAdminError(err); } catch (e) {}
+          if (!before) el('login-msg').textContent = '불러오기 실패: ' + String((err && err.message) || err);
+        } else {
+          handleAdminError(err);
+        }
+      });
+  }
+
+  /* ---------- 렌더 ---------- */
+  function renderSummary(s){
+    var items = [
+      ['오늘 참가자(기기)', s.today_players || 0],
+      ['오늘 판 수', s.today_scores || 0],
+      ['전체 기록', s.total_scores || 0],
+      ['숨긴 기록', s.hidden_scores || 0],
+      ['차단 기기', s.banned_devices || 0]
+    ];
+    var h = '';
+    for (var i = 0; i < items.length; i++) {
+      h += '<div class="stat"><span>' + esc(items[i][0]) + '</span><b>' + esc(items[i][1]) + '</b></div>';
+    }
+    el('stats').innerHTML = h;
+  }
+
+  function renderScores(){
+    var tb = el('scores-tbody');
+    el('scores-count').textContent = '(' + scores.length + '건)';
+    if (!scores.length) {
+      tb.innerHTML = '<tr><td colspan="9" class="empty">아직 기록이 없어요.</td></tr>';
+      return;
+    }
+    var h = '';
+    for (var i = 0; i < scores.length; i++) {
+      var s = scores[i];
+      var status = s.hidden ? ('숨김' + (s.hidden_reason ? ' · ' + esc(s.hidden_reason) : '')) : '표시 중';
+      h += '<tr class="' + (s.hidden ? 'dim' : '') + '">' +
+        '<td class="num">' + esc(fmtKst(s.created_at)) + '</td>' +
+        '<td class="num">' + esc(s.day_kst) + '</td>' +
+        '<td class="num">' + esc(s.session_no) + '</td>' +
+        '<td class="nick">' + esc(s.nickname) + '</td>' +
+        '<td class="num"><b>' + esc(s.score) + '</b></td>' +
+        '<td class="num">' + esc(s.tier) + '</td>' +
+        '<td class="hash" title="' + esc(s.device_hash) + '">' + esc(shortHash(s.device_hash)) + '</td>' +
+        '<td>' + status + '</td>' +
+        '<td class="acts">' +
+          (s.hidden
+            ? '<button type="button" class="mini" data-act="restore" data-id="' + esc(s.id) + '">복원</button>'
+            : '<button type="button" class="mini danger" data-act="hide" data-id="' + esc(s.id) + '">숨기기</button>') +
+          '<button type="button" class="mini" data-act="ban" data-hash="' + esc(s.device_hash) + '">기기 차단</button>' +
+        '</td></tr>';
+    }
+    tb.innerHTML = h;
+  }
+
+  function renderBanned(){
+    var tb = el('banned-tbody');
+    el('banned-count').textContent = '(' + banned.length + '대)';
+    if (!banned.length) {
+      tb.innerHTML = '<tr><td colspan="4" class="empty">차단된 기기가 없어요.</td></tr>';
+      return;
+    }
+    var h = '';
+    for (var i = 0; i < banned.length; i++) {
+      var b = banned[i];
+      h += '<tr>' +
+        '<td class="hash" title="' + esc(b.device_hash) + '">' + esc(shortHash(b.device_hash)) + '</td>' +
+        '<td>' + esc(b.reason || '—') + '</td>' +
+        '<td class="num">' + esc(fmtKst(b.banned_at)) + '</td>' +
+        '<td class="acts"><button type="button" class="mini" data-act="unban" data-hash="' + esc(b.device_hash) + '">차단 해제</button></td>' +
+        '</tr>';
+    }
+    tb.innerHTML = h;
+  }
+
+  /* ---------- 관리 동작 ---------- */
+  function findButton(ev, attr){
+    var n = ev && ev.target;
+    while (n && n.getAttribute) {
+      if (n.getAttribute(attr) !== null) return n;
+      n = n.parentNode;
+    }
+    return null;
+  }
+  function onScoreAction(ev){
+    var btn = findButton(ev, 'data-act');
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+    if (act === 'hide') {
+      var reason = window.prompt('숨김 사유를 적어 주세요 (선택 · 예: 부적절한 닉네임)', '부적절한 닉네임');
+      if (reason === null) return;
+      var id = Number(btn.getAttribute('data-id'));
+      rpc('admin_hide_score', { p_score_id: id, p_reason: reason })
+        .then(function(){ toast('기록을 숨겼어요'); return loadAll(); })
+        .catch(handleAdminError);
+    } else if (act === 'restore') {
+      var id2 = Number(btn.getAttribute('data-id'));
+      rpc('admin_restore_score', { p_score_id: id2 })
+        .then(function(){ toast('기록을 복원했어요'); return loadAll(); })
+        .catch(handleAdminError);
+    } else if (act === 'ban') {
+      var hash = btn.getAttribute('data-hash');
+      if (!window.confirm('이 기기를 차단할까요?\n' + hash + '\n\n차단하면 이 기기의 모든 기록이 랭킹에서 빠지고 새 점수 제출도 막혀요.')) return;
+      var reason2 = window.prompt('차단 사유 (선택)', '부정 점수 반복 제출');
+      if (reason2 === null) return;
+      rpc('admin_ban_device', { p_device_hash: hash, p_reason: reason2 })
+        .then(function(){ toast('기기를 차단했어요'); return loadAll(); })
+        .catch(handleAdminError);
+    }
+  }
+  function onBannedAction(ev){
+    var btn = findButton(ev, 'data-act');
+    if (!btn) return;
+    if (btn.getAttribute('data-act') !== 'unban') return;
+    var hash = btn.getAttribute('data-hash');
+    if (!window.confirm('이 기기의 차단을 해제할까요?\n' + hash)) return;
+    rpc('admin_unban_device', { p_device_hash: hash })
+      .then(function(){ toast('차단을 해제했어요'); return loadAll(); })
+      .catch(handleAdminError);
+  }
+
+  /* ---------- 시작 ---------- */
+  function init(){
+    if (!BASE || !KEY || typeof fetch !== 'function') {
+      el('setup-notice').hidden = false;
+      el('login-panel').hidden = true;
+      return;
+    }
+    el('setup-notice').hidden = true;
+    el('login-form').addEventListener('submit', onLogin);
+    el('refresh-btn').addEventListener('click', function(){
+      loadAll().then(function(){ toast('새로고침 완료'); });
+    });
+    el('logout-btn').addEventListener('click', function(){ logout(); el('login-msg').textContent = '로그아웃했어요.'; });
+    el('scores-tbody').addEventListener('click', onScoreAction);
+    el('banned-tbody').addEventListener('click', onBannedAction);
+    try {
+      token = sessionStorage.getItem(TOKEN_KEY);
+      email = sessionStorage.getItem(EMAIL_KEY);
+    } catch (e) { token = null; }
+    if (token) loadAll();
+    else showPanel(false);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
