@@ -19,7 +19,7 @@ window.BRAIN_LEAGUE_CONFIG = {
   supabaseUrl: "https://ogxozcfgrgthjydxfbua.supabase.co",
 
   /* 예: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." (anon public key) */
-  supabaseAnonKey: "",
+  supabaseAnonKey: "sb_publishable_45uCnPpaj1qZ_t1ZQ2mihw_EeEK9lFw",
 
   /* GitHub Pages 주소 (끝에 / 는 있어도 없어도 됩니다) */
   siteUrl: "https://newuser221003.github.io/30-Sec/",
